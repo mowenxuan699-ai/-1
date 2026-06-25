@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际导航：分数轨道应用题训练</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        spaceBg: '#070A13',
+                        panelBg: '#111827',
+                        cyberCyan: '#06B6D4',
+                        cyberPink: '#EC4899',
+                        cyberGreen: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- CSS 动画与过渡样式 -->
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 250px; }
+        }
+        @keyframes scaleUp {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out forwards;
+            overflow: hidden;
+        }
+        .animate-scale-up {
+            animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 针对移动端隐藏数字输入框箭头 */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-spaceBg text-slate-100 min-h-screen flex flex-col justify-between font-sans selection:bg-cyan-500 selection:text-slate-900 relative overflow-x-hidden">
+
+    <!-- 炫酷背景星空特效与网格 -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-35 pointer-events-none z-0"></div>
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-pink-500/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- ==========================================
+        页头 HEADER (全局测控显示)
+       ========================================== -->
+    <header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md px-4 py-3 sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-cyan-950 border border-cyan-500/50 flex items-center justify-center text-cyan-400 font-bold animate-pulse">
+                    ★
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-400">
+                        星际航行：分数轨道
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest">5年级异分母加减法专项</p>
+                </div>
+            </div>
+            <div class="text-xs font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800 text-cyan-400" id="hud-energy">
+                核心完整度: 0%
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+        主要内容区 - 动态渲染容器
+       ========================================== -->
+    <main class="flex-1 w-full max-w-md mx-auto px-4 py-6 z-10 flex flex-col justify-center">
+        
+        <!-- INTRO SCREEN (系统初始装载) -->
+        <div id="screen-intro" class="space-y-6 text-center py-4">
+            <div class="relative inline-block">
+                <div class="w-24 h-24 mx-auto mb-2 rounded-2xl bg-gradient-to-tr from-cyan-500 via-indigo-600 to-pink-500 p-[2px] animate-bounce">
+                    <div class="w-full h-full bg-spaceBg rounded-2xl flex items-center justify-center text-5xl">
+                        🚀
+                    </div>
+                </div>
+                <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-4 w-4 bg-cyan-500"></span>
+                </span>
+            </div>
+
+            <div class="space-y-2">
+                <span class="text-[11px] font-mono tracking-widest uppercase bg-cyan-950 text-cyan-400 px-3 py-1 rounded-full border border-cyan-800/40">
+                    MISSION BRIEFING / 任务简报
+                </span>
+                <h2 class="text-2xl font-black text-white tracking-tight pt-2">
+                    拯救“逐星号”探索船
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed max-w-sm mx-auto">
+                    星历 2026 年，逐星号飞船穿过微陨石带，主引擎受损，5大动力核心部件悉数离线。
+                </p>
+                <p class="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
+                    我们需要利用您的<span class="text-cyan-400 font-bold">【异分母分数加减法】</span>超强计算力，重新激活各大控制阀门。每修复一个部件，飞船引擎完整度将回升 20%。
+                </p>
+            </div>
+
+            <!-- 待锁定的引擎组件预览 -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 text-left space-y-3">
+                <p class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-2">🚀 待锁定的引擎组件：</p>
+                <div class="grid grid-cols-5 gap-2" id="intro-components-grid">
+                    <!-- JS 渲染动力组件图标 -->
+                </div>
+            </div>
+
+            <button
+                onclick="changeState('map')"
+                class="w-full py-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all transform active:scale-95 flex items-center justify-center gap-2 text-base tracking-wider"
+            >
+                <span>立即建立神经元链接</span>
+                <span class="animate-pulse">⚡</span>
+            </button>
+        </div>
+
+        <!-- MAP SCREEN (故障星域航路图) -->
+        <div id="screen-map" class="space-y-6 hidden animate-fade-in">
+            <div class="text-center space-y-1">
+                <h3 class="text-lg font-black text-white tracking-wide">
+                    逐星号 · 核心状态终端
+                </h3>
+                <p class="text-xs text-slate-400">选择故障舱区，启动分步逻辑通分修复</p>
+            </div>
+
+            <!-- 飞船状态舱位平面图示意 -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 relative overflow-hidden flex flex-col items-center">
+                <div class="w-full max-w-[240px] aspect-video relative flex items-center justify-center">
+                    <svg viewBox="0 0 100 50" class="w-full h-full stroke-cyan-500/20 fill-none stroke-1">
+                        <path d="M50 5 L85 25 L85 35 L70 45 L30 45 L15 35 L15 25 Z" />
+                        <line x1="50" y1="5" x2="50" y2="45" stroke-dasharray="2 2" class="stroke-slate-700" />
+                        <line x1="15" y1="30" x2="85" y2="30" stroke-dasharray="2 2" class="stroke-slate-700" />
+                        <!-- 通关喷气特效 -->
+                        <path id="thrust-jet" d="M50 45 L45 50 L50 48 L55 50 Z" fill="#06B6D4" class="hidden animate-bounce" />
+                    </svg>
+
+                    <!-- 飞船中央HUD光圈 -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-20 h-20 rounded-full border border-dashed border-cyan-500/30 animate-spin flex items-center justify-center text-[9px] font-mono text-cyan-400">
+                            DIAGNOSTICS
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 引擎总体能量条 -->
+                <div class="w-full mt-2 space-y-1">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                        <span>REACTOR CORE (反应堆输出功率)</span>
+                        <span class="text-emerald-400 font-bold" id="map-power-text">0%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+                        <div id="map-power-bar" class="h-full bg-gradient-to-r from-cyan-500 via-emerald-500 to-emerald-400 transition-all duration-500 w-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关卡列表卡片组 -->
+            <div class="space-y-3" id="map-problems-list">
+                <!-- 由 JS 渲染注入 -->
+            </div>
+
+            <!-- 隐藏大招：全解锁后的发射选项 -->
+            <button
+                id="btn-space-jump"
+                onclick="changeState('victory')"
+                class="w-full py-4 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black rounded-xl text-center shadow-[0_0_25px_rgba(16,185,129,0.4)] transition-all animate-pulse hidden"
+            >
+                🚀 动力核心已100%校准！开启时空跃迁 🚀
+            </button>
+        </div>
+
+        <!-- SOLVE SCREEN (分步解题终端) -->
+        <div id="screen-solve" class="space-y-6 hidden animate-fade-in">
+            <!-- 返回按键与当前进度 -->
+            <div class="flex items-center justify-between">
+                <button
+                    onclick="changeState('map')"
+                    class="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-mono transition-colors"
+                >
+                    ← 返回终端中心
+                </button>
+                <div class="text-xs font-mono text-cyberCyan" id="solve-progress-text">
+                    部件修复任务 1/5
+                </div>
+            </div>
+
+            <!-- 情境应用题面板 -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-cyan-500"></div>
+                
+                <div class="space-y-2">
+                    <span id="solve-problem-badge" class="text-[10px] font-mono tracking-widest text-pink-400 uppercase bg-pink-500/10 px-2 py-0.5 rounded border border-pink-500/20">
+                        量子燃料调配
+                    </span>
+                    <p id="solve-problem-story" class="text-sm text-slate-200 leading-relaxed font-normal">
+                        【航行日志】...
+                    </p>
+                </div>
+
+                <!-- 核心数学模型展示 -->
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-mono">待解决算式：</span>
+                    <div class="flex items-center gap-3 text-lg font-bold font-mono" id="equation-container">
+                        <!-- 由 JS 渲染注入 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分步通分卡片 -->
+            <div class="bg-slate-950 border border-cyan-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(6,182,212,0.05)] space-y-6 relative">
+                
+                <!-- 步骤导航条 -->
+                <div class="grid grid-cols-4 gap-1" id="step-navigation-bar">
+                    <!-- JS 控制步骤线条变色与描述 -->
+                </div>
+
+                <!-- 步骤1 容器 -->
+                <div id="solve-step-1" class="space-y-4 animate-fade-in">
+                    <div class="space-y-1">
+                        <h5 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center text-[10px] font-mono border border-cyan-700/50">1</span>
+                            第一步：锁定最小公分母
+                        </h5>
+                        <p class="text-[11px] text-slate-400" id="step1-desc">
+                            请观察分母，最小公共倍数是多少？
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                        <label class="text-xs font-mono text-slate-400 shrink-0">公分母 =</label>
+                        <input
+                            type="number"
+                            id="input-lcd"
+                            pattern="[0-9]*"
+                            inputmode="numeric"
+                            placeholder="输入两个分母的最小公倍数"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-cyan-400 focus:outline-none focus:border-cyan-400 text-center"
+                        />
+                    </div>
+
+                    <button
+                        onclick="verifyStep1()"
+                        class="w-full py-3 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 font-bold rounded-xl text-xs tracking-wider transition-all"
+                    >
+                        发射定位雷达 (验证公分母)
+                    </button>
+                </div>
+
+                <!-- 步骤2 容器 -->
+                <div id="solve-step-2" class="space-y-4 animate-fade-in hidden">
+                    <div class="space-y-1">
+                        <h5 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center text-[10px] font-mono border border-cyan-700/50">2</span>
+                            第二步：飞船大脑通分校准
+                        </h5>
+                        <p class="text-[11px] text-slate-400" id="step2-desc">
+                            现在分母已统一转换。请计算通分后的新分子：
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3 font-mono py-2">
+                        <div class="flex items-center gap-2">
+                          <div class="flex flex-col items-center">
+                            <span class="text-[10px] text-slate-500" id="step2-fraction-1-orig">原: 5/6</span>
+                            <input
+                              type="number"
+                              id="input-num1"
+                              pattern="[0-9]*"
+                              inputmode="numeric"
+                              placeholder="新分子"
+                              class="w-14 bg-slate-900 border border-cyan-500/40 rounded px-1.5 py-1 text-center text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-400"
+                            />
+                            <span class="w-12 h-[1.5px] bg-slate-600 my-1"></span>
+                            <span class="text-emerald-400 font-bold text-sm class-current-lcd">6</span>
+                          </div>
+                        </div>
+
+                        <span class="text-pink-400 font-bold text-lg" id="step2-operator">+</span>
+
+                        <div class="flex items-center gap-2">
+                          <div class="flex flex-col items-center">
+                            <span class="text-[10px] text-slate-500" id="step2-fraction-2-orig">原: 1/3</span>
+                            <input
+                              type="number"
+                              id="input-num2"
+                              pattern="[0-9]*"
+                              inputmode="numeric"
+                              placeholder="新分子"
+                              class="w-14 bg-slate-900 border border-cyan-500/40 rounded px-1.5 py-1 text-center text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-400"
+                            />
+                            <span class="w-12 h-[1.5px] bg-slate-600 my-1"></span>
+                            <span class="text-emerald-400 font-bold text-sm class-current-lcd">6</span>
+                          </div>
+                        </div>
+                    </div>
+
+                    <button
+                        onclick="verifyStep2()"
+                        class="w-full py-3 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-300 font-bold rounded-xl text-xs tracking-wider transition-all"
+                    >
+                        量子能量校准 (确认分子通分)
+                    </button>
+                </div>
+
+                <!-- 步骤3 容器 -->
+                <div id="solve-step-3" class="space-y-4 animate-fade-in hidden">
+                    <div class="space-y-1">
+                        <h5 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center text-[10px] font-mono border border-cyan-700/50">3</span>
+                            第三步：同分母分子相加减
+                        </h5>
+                        <p class="text-[11px] text-slate-400" id="step3-desc">
+                            请执行分子的加减计算：
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-center font-mono py-2 gap-4">
+                        <div class="flex flex-col items-center">
+                          <span class="text-sm text-slate-400" id="step3-formula-raw">5 - 2</span>
+                          <span class="w-20 h-[2px] bg-slate-500 my-1.5"></span>
+                          <span class="text-slate-400 text-sm class-current-lcd">6</span>
+                        </div>
+
+                        <span class="text-slate-400 text-xl">=</span>
+
+                        <div class="flex flex-col items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
+                          <input
+                            type="number"
+                            id="input-result-num"
+                            pattern="[0-9]*"
+                            inputmode="numeric"
+                            placeholder="?"
+                            class="w-14 bg-slate-950 border border-cyan-500/40 rounded px-1 text-center text-base font-bold text-cyan-400 focus:outline-none focus:border-cyan-400"
+                          />
+                          <span class="w-14 h-[1.5px] bg-slate-600 my-1.5"></span>
+                          <span class="text-emerald-400 font-bold text-sm class-current-lcd">6</span>
+                        </div>
+                    </div>
+
+                    <button
+                        onclick="verifyStep3()"
+                        class="w-full py-3 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-300 font-bold rounded-xl text-xs tracking-wider transition-all"
+                    >
+                        融合引擎输出 (验证初步结果)
+                    </button>
+                </div>
+
+                <!-- 步骤4 容器 -->
+                <div id="solve-step-4" class="space-y-4 animate-fade-in hidden">
+                    <div class="space-y-1">
+                        <h5 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center text-[10px] font-mono border border-cyan-700/50">4</span>
+                            第四步：量子晶格压缩 (约分为最简分数)
+                        </h5>
+                        <p class="text-[11px] text-slate-400" id="step4-desc">
+                            检测到当前结果并非最简形式。请通过化简得出最简分数：
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-center font-mono py-2 gap-4">
+                        <div class="flex flex-col items-center">
+                          <span class="text-slate-400 text-sm" id="step4-orig-num">3</span>
+                          <span class="w-12 h-[1.5px] bg-slate-600 my-1"></span>
+                          <span class="text-slate-400 text-sm" id="step4-orig-den">6</span>
+                        </div>
+
+                        <span class="text-slate-500 text-sm">约分→</span>
+
+                        <div class="flex flex-col items-center bg-slate-900 p-3 rounded-xl border border-cyan-500/30">
+                          <input
+                            type="number"
+                            id="input-final-num"
+                            pattern="[0-9]*"
+                            inputmode="numeric"
+                            placeholder="分子"
+                            class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-400"
+                          />
+                          <span class="w-16 h-[1.5px] bg-slate-600 my-1.5"></span>
+                          <input
+                            type="number"
+                            id="input-final-den"
+                            pattern="[0-9]*"
+                            inputmode="numeric"
+                            placeholder="分母"
+                            class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-400"
+                          />
+                        </div>
+                    </div>
+
+                    <button
+                        onclick="verifyStep4()"
+                        class="w-full py-3 bg-emerald-950 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 font-bold rounded-xl text-xs tracking-wider transition-all"
+                    >
+                        最终注入动力阀 (确认化简)
+                    </button>
+                </div>
+
+                <!-- 实时系统测控反馈 -->
+                <div id="solve-feedback" class="p-3 rounded-xl text-xs border leading-relaxed animate-pulse hidden">
+                    <div class="font-bold mb-1" id="feedback-title">📡 测控反馈:</div>
+                    <span id="feedback-text">系统信息加载中...</span>
+                </div>
+
+                <!-- 辅助折纸条/可视化帮助提示 -->
+                <div class="border-t border-slate-800 pt-4 flex flex-col gap-2">
+                    <button
+                        onclick="toggleHint()"
+                        class="text-xs text-slate-400 hover:text-cyan-400 flex items-center justify-between transition-colors font-mono"
+                    >
+                        <span id="hint-btn-text">▼ 呼叫全息辅助星轨 (分步提示)</span>
+                        <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-cyan-400">HELP</span>
+                    </button>
+
+                    <div id="solve-hint-panel" class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-3 text-xs text-slate-300 hidden">
+                        <p class="text-slate-400 font-sans" id="help-hint-text">提示内容加载中...</p>
+                        
+                        <!-- 分数格动态可视化示意 -->
+                        <div class="space-y-2 pt-1 border-t border-slate-800/80 font-mono">
+                            <div>
+                                <div class="flex justify-between text-[9px] text-slate-500 mb-1">
+                                    <span id="visual-title-1">第一数:</span>
+                                    <span id="visual-grid-desc-1">分割为 6 等份</span>
+                                </div>
+                                <div class="h-4 w-full bg-slate-950 rounded flex overflow-hidden border border-slate-800" id="visual-bar-1">
+                                    <!-- JS 渲染等分格子 -->
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[9px] text-slate-500 mb-1">
+                                    <span id="visual-title-2">第二数:</span>
+                                    <span id="visual-grid-desc-2">分割为 6 等份</span>
+                                </div>
+                                <div class="h-4 w-full bg-slate-950 rounded flex overflow-hidden border border-slate-800" id="visual-bar-2">
+                                    <!-- JS 渲染等分格子 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- VICTORY SCREEN (发射成功) -->
+        <div id="screen-victory" class="space-y-8 text-center py-6 hidden animate-scale-up">
+            <div class="relative inline-block">
+                <div class="w-28 h-28 mx-auto rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 p-1 animate-pulse shadow-[0_0_40px_rgba(16,185,129,0.3)]">
+                    <div class="w-full h-full bg-spaceBg rounded-full flex items-center justify-center text-6xl">
+                        🌌
+                    </div>
+                </div>
+                <div class="absolute top-2 left-1/2 -translate-x-1/2 text-5xl animate-bounce">
+                    🚀
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <span class="text-[10px] font-mono tracking-widest text-emerald-400 uppercase bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                    SYSTEM FULLY OPERATIONAL / 飞船状态满载
+                </span>
+                <h2 class="text-3xl font-black text-white tracking-tight">
+                    星空浩瀚，即刻启航！
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed max-w-sm mx-auto">
+                    恭喜你，最强心算领航员！你通过了全部 5 道关卡的量子逻辑校验，成功为“逐星号”的 5 大引擎核心注入了平衡的分数能量！
+                </p>
+            </div>
+
+            <!-- 结算数据库 -->
+            <div class="bg-slate-900/80 border border-emerald-500/20 rounded-2xl p-5 text-left max-w-sm mx-auto space-y-3 shadow-lg">
+                <h4 class="text-xs font-mono text-emerald-400 border-b border-slate-800 pb-2 flex items-center justify-between">
+                    <span>🛰️ 任务结算数据库 (Log)</span>
+                    <span>STATUS: COMPLETE</span>
+                </h4>
+                <ul class="text-xs text-slate-300 space-y-2 font-mono">
+                    <li class="flex justify-between">
+                        <span>• 异分母通分解析数:</span>
+                        <span class="text-emerald-400">100% 对齐成功</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span>• 最大公因数极简压缩:</span>
+                        <span class="text-emerald-400">顺利匹配</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span>• 拯救探索船等级:</span>
+                        <span class="text-cyan-400 font-bold">💎 五星统帅</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="space-y-3 max-w-sm mx-auto">
+                <button
+                    onclick="resetMission()"
+                    class="w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-600 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all active:scale-95 text-sm tracking-widest"
+                >
+                    再次开启新航程
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+        页脚 FOOTER
+       ========================================== -->
+    <footer class="border-t border-slate-900 bg-slate-950/40 py-4 text-center text-[10px] text-slate-500 tracking-wider">
+        <div class="max-w-md mx-auto px-4">
+            <p>© 2026 星际领航数学教育实验室</p>
+            <p class="mt-1">用数学语言解锁宇宙的奥秘 · 为五年级异分母分数专项配给</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+        核心 JavaScript 业务逻辑
+       ========================================== -->
+    <script>
+        // 1. 题目数据集 (精编五年级典型异分母加减法应用题)
+        const PROBLEMS = [
+          {
+            id: 1,
+            title: "量子燃料调配 (减法 - 同分母/简单通分)",
+            story: "【航行日志】领航员报告：飞船起飞时携带了 5/6 吨的量子燃料。在穿越小行星带时，副推进器消耗了 1/3 吨。目前动力舱还剩多少吨燃料？",
+            num1: 5,
+            den1: 6,
+            operator: '-',
+            num2: 1,
+            den2: 3,
+            lcd: 6,
+            step2Num1: 5,
+            step2Num2: 2,
+            resultNum: 3,
+            resultDen: 6,
+            simplifiedNum: 1,
+            simplifiedDen: 2,
+            needSimplify: true,
+            componentName: "量子燃料泵",
+            componentIcon: "⚡",
+            hint: "提示：分母 6 和 3 的最小公倍数是 6。请把 1/3 的分子分母同时乘以 2，化为分母是 6 的分数再进行减法！"
+          },
+          {
+            id: 2,
+            title: "星云能量采集 (加法 - 互质分母通分)",
+            story: "【能量监控】飞船正在采集星云物质。1号采集器收集了 1/4 吨星云结晶，2号采集器收集了 2/5 吨。两台采集器一共收集了多少吨结晶？",
+            num1: 1,
+            den1: 4,
+            operator: '+',
+            num2: 2,
+            den2: 5,
+            lcd: 20,
+            step2Num1: 5,
+            step2Num2: 8,
+            resultNum: 13,
+            resultDen: 20,
+            simplifiedNum: 13,
+            simplifiedDen: 20,
+            needSimplify: false,
+            componentName: "星云收集器",
+            componentIcon: "🛸",
+            hint: "提示：分母 4 和 5 是互质数，它们的最小公分母是 4 × 5 = 20。将两分数分别通分后再相加！"
+          },
+          {
+            id: 3,
+            title: "超空间航线规划 (减法 - 倍数关系通分)",
+            story: "【航线警报】导航计算机规划了 7/10 光年的曲率航线。飞船刚刚越过了空间跃迁点，已行驶 2/5 光年。前方还有多少光年的航程？",
+            num1: 7,
+            den1: 10,
+            operator: '-',
+            num2: 2,
+            den2: 5,
+            lcd: 10,
+            step2Num1: 7,
+            step2Num2: 4,
+            resultNum: 3,
+            resultDen: 10,
+            simplifiedNum: 3,
+            simplifiedDen: 10,
+            needSimplify: false,
+            componentName: "曲率跃迁引擎",
+            componentIcon: "🌀",
+            hint: "提示：分母 10 是 5 的倍数，因此最小公分母就是 10。只需要把 2/5 的分子和分母同时乘以 2 即可通分。"
+          },
+          {
+            id: 4,
+            title: "太空厨房配给 (加法 - 常用分母计算)",
+            story: "【后勤保障】宇航员正在准备太空晚餐。制作蔬菜沙拉需要 1/2 千克水培生菜，制作高能能量棒需要 3/8 千克大豆蛋白。一共需要准备多少千克的原料？",
+            num1: 1,
+            den1: 2,
+            operator: '+',
+            num2: 3,
+            den2: 8,
+            lcd: 8,
+            step2Num1: 4,
+            step2Num2: 3,
+            resultNum: 7,
+            resultDen: 8,
+            simplifiedNum: 7,
+            simplifiedDen: 8,
+            needSimplify: false,
+            componentName: "重力厨房炉心",
+            componentIcon: "🍳",
+            hint: "提示：分母 2 和 8 具有倍数关系，最小公分母是 8。把 1/2 化成分母为 8 的分数，分子分母同乘以 4。"
+          },
+          {
+            id: 5,
+            title: "防护盾能量加固 (减法 - 一般合数通分)",
+            story: "【主控防卫】遭遇陨石碎屑冲击，主能量盾原本有 5/6 的完整度，破损消耗了 1/4。现在的防护盾能量值还剩多少？",
+            num1: 5,
+            den1: 6,
+            operator: '-',
+            num2: 1,
+            den2: 4,
+            lcd: 12,
+            step2Num1: 10,
+            step2Num2: 3,
+            resultNum: 7,
+            resultDen: 12,
+            simplifiedNum: 7,
+            simplifiedDen: 12,
+            needSimplify: false,
+            componentName: "脉冲防护力场",
+            componentIcon: "🛡️",
+            hint: "提示：分母 6 和 4 的最小公倍数是 12。通分到分母为 12 即可计算。"
+          }
+        ];
+
+        // 2. 核心状态管理
+        let currentProblemIdx = 0;
+        let unlocked = [false, false, false, false, false];
+        let currentStep = 1;
+        let isHintOpen = false;
+
+        // 3. 页面元素初始化
+        window.onload = function() {
+            renderIntroGrid();
+            updateHUDAndMapProgress();
+            renderProblemsMap();
+        }
+
+        // 切换全景状态：'intro' | 'map' | 'solve' | 'victory'
+        function changeState(newState) {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-solve').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+
+            if (newState === 'intro') {
+                document.getElementById('screen-intro').classList.remove('hidden');
+            } else if (newState === 'map') {
+                updateHUDAndMapProgress();
+                renderProblemsMap();
+                document.getElementById('screen-map').classList.remove('hidden');
+            } else if (newState === 'solve') {
+                setupSolveTerminal();
+                document.getElementById('screen-solve').classList.remove('hidden');
+            } else if (newState === 'victory') {
+                document.getElementById('screen-victory').classList.remove('hidden');
+            }
+        }
+
+        // 渲染首页预览图标
+        function renderIntroGrid() {
+            const grid = document.getElementById('intro-components-grid');
+            grid.innerHTML = PROBLEMS.map(p => `
+                <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-slate-950 border border-slate-800 text-center">
+                    <span class="text-xl filter grayscale opacity-40">${p.componentIcon}</span>
+                    <span class="text-[9px] mt-1 text-slate-500 truncate w-full">${p.componentName}</span>
+                </div>
+            `).join('');
+        }
+
+        // 升级全局 HUD 及地图能量进度
+        function updateHUDAndMapProgress() {
+            const activeCount = unlocked.filter(Boolean).length;
+            const progressPercent = activeCount * 20;
+
+            // HUD
+            document.getElementById('hud-energy').innerText = `核心完整度: ${progressPercent}%`;
+
+            // 地图能量条
+            document.getElementById('map-power-text').innerText = `${progressPercent}%`;
+            document.getElementById('map-power-bar').style.width = `${progressPercent}%`;
+
+            // 跃迁按钮与推力火焰控制
+            const jumpBtn = document.getElementById('btn-space-jump');
+            const thrustJet = document.getElementById('thrust-jet');
+            if (activeCount === 5) {
+                jumpBtn.classList.remove('hidden');
+                thrustJet.classList.remove('hidden');
+            } else {
+                jumpBtn.classList.add('hidden');
+                thrustJet.classList.add('hidden');
+            }
+        }
+
+        // 渲染关卡选择地图卡片
+        function renderProblemsMap() {
+            const listContainer = document.getElementById('map-problems-list');
+            listContainer.innerHTML = PROBLEMS.map((prob, idx) => {
+                const isFinished = unlocked[idx];
+                const cardBg = isFinished 
+                    ? 'bg-emerald-950/20 border-emerald-500/30 hover:bg-emerald-950/30' 
+                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850';
+                
+                const badge = isFinished 
+                    ? '<span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/30 font-mono">已激活</span>'
+                    : '<span class="text-[10px] bg-cyan-500/10 text-cyan-400 px-2 py-1 rounded border border-cyan-500/30 font-mono">维护中</span>';
+
+                const iconBg = isFinished ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-950 text-slate-500 border border-slate-800';
+
+                return `
+                  <button
+                    onclick="selectSector(${idx})"
+                    class="w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${cardBg}"
+                  >
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 ${iconBg}">
+                        ${isFinished ? '✓' : prob.componentIcon}
+                      </div>
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-mono text-slate-400 tracking-wider">
+                          SECTOR 0${prob.id} · ${prob.componentName}
+                        </span>
+                        <h4 class="text-sm font-bold truncate ${isFinished ? 'text-emerald-300' : 'text-slate-100'}">
+                          ${prob.title}
+                        </h4>
+                      </div>
+                    </div>
+                    <div class="shrink-0 ml-2">
+                      ${badge}
+                    </div>
+                  </button>
+                `;
+            }).join('');
+        }
+
+        // 选择特定舱区启动答题
+        function selectSector(index) {
+            currentProblemIdx = index;
+            currentStep = 1;
+            isHintOpen = false;
+            
+            // 清空所有答题数值输入框
+            document.getElementById('input-lcd').value = '';
+            document.getElementById('input-num1').value = '';
+            document.getElementById('input-num2').value = '';
+            document.getElementById('input-result-num').value = '';
+            document.getElementById('input-final-num').value = '';
+            document.getElementById('input-final-den').value = '';
+
+            hideFeedback();
+            hideHintPanel();
+            changeState('solve');
+        }
+
+        // 配置答题控制终端数据
+        function setupSolveTerminal() {
+            const prob = PROBLEMS[currentProblemIdx];
+
+            // 进度
+            document.getElementById('solve-progress-text').innerText = `部件修复任务 ${prob.id}/5`;
+            
+            // 题干与故事
+            document.getElementById('solve-problem-badge').innerText = prob.componentName;
+            document.getElementById('solve-problem-story').innerText = prob.story;
+
+            // 核心数学模型算式展示
+            const eqContainer = document.getElementById('equation-container');
+            eqContainer.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <span class="px-1 text-cyan-400">${prob.num1}</span>
+                    <span class="w-6 h-[2px] bg-slate-500"></span>
+                    <span class="px-1 text-slate-400">${prob.den1}</span>
+                </div>
+                <span class="text-pink-400 text-xl font-bold">${prob.operator}</span>
+                <div class="flex flex-col items-center">
+                    <span class="px-1 text-cyan-400">${prob.num2}</span>
+                    <span class="w-6 h-[2px] bg-slate-500"></span>
+                    <span class="px-1 text-slate-400">${prob.den2}</span>
+                </div>
+                <span class="text-slate-400">=</span>
+                <span class="text-cyan-400 text-xl animate-pulse">?</span>
+            `;
+
+            // 初始化步骤导学控制
+            showStepContainer(1);
+        }
+
+        // 控制 4 步表单面板的显隐切换
+        function showStepContainer(stepNum) {
+            currentStep = stepNum;
+            const prob = PROBLEMS[currentProblemIdx];
+
+            // 1. 步骤状态引导条渲染
+            const navBar = document.getElementById('step-navigation-bar');
+            let navHtml = '';
+            const stepsCount = prob.needSimplify ? 4 : 3;
+
+            for (let s = 1; s <= 4; s++) {
+                if (s === 4 && !prob.needSimplify) continue;
+                const isPast = currentStep > s;
+                const isCurrent = currentStep === s;
+                
+                let barColor = 'bg-slate-800';
+                if (isPast) barColor = 'bg-emerald-500';
+                else if (isCurrent) barColor = 'bg-cyan-500 animate-pulse';
+
+                let stepTitle = '';
+                if (s === 1) stepTitle = '1.找公分母';
+                else if (s === 2) stepTitle = '2.分子通分';
+                else if (s === 3) stepTitle = '3.求和/差';
+                else if (s === 4) stepTitle = '4.约分最简';
+
+                const textWeight = isCurrent ? 'text-cyan-400 font-bold' : 'text-slate-500';
+
+                navHtml += `
+                    <div class="flex flex-col gap-1">
+                      <div class="h-1.5 rounded-full ${barColor}"></div>
+                      <span class="text-[8px] text-center font-mono tracking-tighter ${textWeight}">
+                        ${stepTitle}
+                      </span>
+                    </div>
+                `;
+            }
+            navBar.innerHTML = navHtml;
+
+            // 2. 面板隐藏与展示
+            document.getElementById('solve-step-1').classList.add('hidden');
+            document.getElementById('solve-step-2').classList.add('hidden');
+            document.getElementById('solve-step-3').classList.add('hidden');
+            document.getElementById('solve-step-4').classList.add('hidden');
+
+            document.getElementById(`solve-step-${currentStep}`).classList.remove('hidden');
+
+            // 3. 各种局部描述文字注入与配置
+            if (currentStep === 1) {
+                document.getElementById('step1-desc').innerHTML = `请观察分母 <span class="text-cyan-400 font-bold">${prob.den1}</span> 和 <span class="text-cyan-400 font-bold">${prob.den2}</span>，它们最小的公共倍数是多少？`;
+            } else if (currentStep === 2) {
+                document.getElementById('step2-desc').innerHTML = `现在分母已统一转换为最小公分母 <span class="text-emerald-400 font-bold">${prob.lcd}</span>。请计算通分后的新分子：`;
+                
+                document.getElementById('step2-fraction-1-orig').innerText = `原: ${prob.num1}/${prob.den1}`;
+                document.getElementById('step2-fraction-2-orig').innerText = `原: ${prob.num2}/${prob.den2}`;
+                document.getElementById('step2-operator').innerText = prob.operator;
+                
+                const lcdLabels = document.querySelectorAll('.class-current-lcd');
+                lcdLabels.forEach(el => el.innerText = prob.lcd);
+            } else if (currentStep === 3) {
+                const opText = prob.operator === '+' ? '加法' : '减法';
+                document.getElementById('step3-desc').innerHTML = `分母已相同！请执行分子的 <span class="text-pink-400 font-bold">${opText}</span>：即计算 ${prob.step2Num1} ${prob.operator} ${prob.step2Num2} 得出合并后的分子：`;
+                document.getElementById('step3-formula-raw').innerText = `${prob.step2Num1} ${prob.operator} ${prob.step2Num2}`;
+            } else if (currentStep === 4) {
+                document.getElementById('step4-desc').innerHTML = `检测到当前计算结果 <span class="text-pink-400 font-bold">${prob.resultNum}/${prob.resultDen}</span> 并非最简形式。请通过求分子与分母的最大公约数，将其约分为最简分数：`;
+                document.getElementById('step4-orig-num').innerText = prob.resultNum;
+                document.getElementById('step4-orig-den').innerText = prob.resultDen;
+            }
+        }
+
+        // ==========================================
+        // 步骤校验逻辑
+        // ==========================================
+
+        // 验证第一步：最小公分母
+        function verifyStep1() {
+            const prob = PROBLEMS[currentProblemIdx];
+            const val = parseInt(document.getElementById('input-lcd').value.trim());
+
+            if (isNaN(val)) {
+                showFeedback("⚠️ 领航员，请输入数值作为公分母！", true);
+                return;
+            }
+
+            if (val === prob.lcd) {
+                showFeedback("✨ 完美锁定公分母！跃迁通道已对齐，请开始量子通分转换。", false);
+                setTimeout(() => {
+                    hideFeedback();
+                    showStepContainer(2);
+                }, 1500);
+            } else if (val % prob.den1 === 0 && val % prob.den2 === 0) {
+                showFeedback(`💡 找到了公倍数 ${val}，但为了计算更简便，请寻找分母 ${prob.den1} 和 ${prob.den2} 的【最小】公倍数哦！`, true);
+            } else {
+                showFeedback(`❌ 公分母不对。提示：它需要同时是 ${prob.den1} 和 ${prob.den2} 的整数倍。`, true);
+            }
+        }
+
+        // 验证第二步：分子变换
+        function verifyStep2() {
+            const prob = PROBLEMS[currentProblemIdx];
+            const n1 = parseInt(document.getElementById('input-num1').value.trim());
+            const n2 = parseInt(document.getElementById('input-num2').value.trim());
+
+            if (isNaN(n1) || isNaN(n2)) {
+                showFeedback("⚠️ 仪表盘数据未填满，请输入通分后的两个新分子！", true);
+                return;
+            }
+
+            if (n1 === prob.step2Num1 && n2 === prob.step2Num2) {
+                showFeedback("✨ 通分完全正确！分子能量已校准。现在可以执行分子加减运算了。", false);
+                setTimeout(() => {
+                    hideFeedback();
+                    showStepContainer(3);
+                }, 1500);
+            } else {
+                showFeedback("❌ 分子校准失败。分母扩大了多少倍，分子也要扩大相同的倍数哦！再检查一下。", true);
+            }
+        }
+
+        // 验证第三步：求和或求差初步运算
+        function verifyStep3() {
+            const prob = PROBLEMS[currentProblemIdx];
+            const rNum = parseInt(document.getElementById('input-result-num').value.trim());
+
+            if (isNaN(rNum)) {
+                showFeedback("⚠️ 请输入计算得出的分子结果！", true);
+                return;
+            }
+
+            if (rNum === prob.resultNum) {
+                if (prob.needSimplify) {
+                    showFeedback("✨ 运算成功！不过，这个分数好像还可以通过【约分】化为最简分数。试着化简它！", false);
+                    setTimeout(() => {
+                        hideFeedback();
+                        showStepContainer(4);
+                    }, 1800);
+                } else {
+                    // 不需要约分，直接通关
+                    handleProblemComplete();
+                }
+            } else {
+                const correctOp = prob.operator === '+' ? "相加" : "相减";
+                showFeedback(`❌ 结果分子不正确。请将通分后的两个新分子进行${correctOp} (${prob.step2Num1} ${prob.operator} ${prob.step2Num2})。`, true);
+            }
+        }
+
+        // 验证第四步：最简约分
+        function verifyStep4() {
+            const prob = PROBLEMS[currentProblemIdx];
+            const fNum = parseInt(document.getElementById('input-final-num').value.trim());
+            const fDen = parseInt(document.getElementById('input-final-den').value.trim());
+
+            if (isNaN(fNum) || isNaN(fDen)) {
+                showFeedback("⚠️ 请输入最简分数的分子和分母！", true);
+                return;
+            }
+
+            if (fNum === prob.simplifiedNum && fDen === prob.simplifiedDen) {
+                handleProblemComplete();
+            } else {
+                showFeedback("❌ 化简结果未对齐。请找出分子和分母的最大公因数，同时除以它来进行约分！", true);
+            }
+        }
+
+        // 单关过关逻辑
+        function handleProblemComplete() {
+            const prob = PROBLEMS[currentProblemIdx];
+            unlocked[currentProblemIdx] = true;
+
+            showFeedback(`🎉 太棒了！成功修复并充能【${prob.componentName}】！核心引擎能量+20%！`, false);
+
+            const allDone = unlocked.every(status => status === true);
+
+            setTimeout(() => {
+                if (allDone) {
+                    changeState('victory');
+                } else {
+                    changeState('map');
+                }
+            }, 2500);
+        }
+
+        // ==========================================
+        // UI 辅助与提示功能
+        // ==========================================
+
+        function showFeedback(text, isError) {
+            const box = document.getElementById('solve-feedback');
+            const title = document.getElementById('feedback-title');
+            const content = document.getElementById('feedback-text');
+
+            box.classList.remove('hidden');
+            if (isError) {
+                box.className = "p-3 rounded-xl text-xs border leading-relaxed animate-pulse bg-pink-950/30 border-pink-500/30 text-pink-300";
+                title.innerText = "🚨 诊断错误:";
+            } else {
+                box.className = "p-3 rounded-xl text-xs border leading-relaxed animate-pulse bg-emerald-950/30 border-emerald-500/30 text-emerald-300";
+                title.innerText = "📡 测控反馈:";
+            }
+            content.innerText = text;
+        }
+
+        function hideFeedback() {
+            document.getElementById('solve-feedback').classList.add('hidden');
+        }
+
+        function toggleHint() {
+            isHintOpen = !isHintOpen;
+            if (isHintOpen) {
+                renderVisualHint();
+                document.getElementById('solve-hint-panel').classList.remove('hidden');
+                document.getElementById('hint-btn-text').innerText = "▲ 收起全息辅助星轨";
+            } else {
+                hideHintPanel();
+            }
+        }
+
+        function hideHintPanel() {
+            isHintOpen = false;
+            document.getElementById('solve-hint-panel').classList.add('hidden');
+            document.getElementById('hint-btn-text').innerText = "▼ 呼叫全息辅助星轨 (分步提示)";
+        }
+
+        // 渲染辅助星轨进度条划分
+        function renderVisualHint() {
+            const prob = PROBLEMS[currentProblemIdx];
+            document.getElementById('help-hint-text').innerText = prob.hint;
+
+            // 绘制第1格
+            document.getElementById('visual-title-1').innerText = `第一分数: ${prob.num1}/${prob.den1}`;
+            document.getElementById('visual-grid-desc-1').innerText = `已自动分割为 ${prob.lcd} 等份`;
+            const bar1 = document.getElementById('visual-bar-1');
+            let html1 = '';
+            const ratio1 = prob.lcd / prob.den1;
+            const filledCount1 = prob.num1 * ratio1;
+            for (let i = 0; i < prob.lcd; i++) {
+                const isFilled = i < filledCount1;
+                const fillClass = isFilled ? 'bg-cyberCyan/45' : 'bg-transparent';
+                html1 += `<div class="h-full flex-1 border-r border-slate-900/40 last:border-0 ${fillClass}"></div>`;
+            }
+            bar1.innerHTML = html1;
+
+            // 绘制第2格
+            document.getElementById('visual-title-2').innerText = `第二分数: ${prob.num2}/${prob.den2}`;
+            document.getElementById('visual-grid-desc-2').innerText = `已自动分割为 ${prob.lcd} 等份`;
+            const bar2 = document.getElementById('visual-bar-2');
+            let html2 = '';
+            const ratio2 = prob.lcd / prob.den2;
+            const filledCount2 = prob.num2 * ratio2;
+            for (let i = 0; i < prob.lcd; i++) {
+                const isFilled = i < filledCount2;
+                const fillClass = isFilled ? 'bg-cyberPink/35' : 'bg-transparent';
+                html2 += `<div class="h-full flex-1 border-r border-slate-900/40 last:border-0 ${fillClass}"></div>`;
+            }
+            bar2.innerHTML = html2;
+        }
+
+        // 重启整个任务
+        function resetMission() {
+            unlocked = [false, false, false, false, false];
+            changeState('map');
+        }
+    </script>
+</body>
+</html>
